@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Faturamentos - Sweet Unicorn</title>
+<meta name="theme-color" content="#fbf5f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sweet Unicorn">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#fbf5f4; --card:#fff; --ink:#2b2224; --muted:#7a6d6f; --line:#f0dfe2;
+  --pri:#5b2b2f; --pri-ink:#fff; --pri-soft:#fde4ea; --ok:#1f7a55; --ok-soft:#e1f3ea; --red:#b3372f; --red-soft:#fbe9e7;
+  --amber:#8a5a00; --amber-soft:#fff3d6; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1a1416; --card:#241c1e; --ink:#f3eaec; --muted:#ad9ea1; --line:#3a2c30;
+    --pri:#f4a7bb; --pri-ink:#2a1216; --pri-soft:#3d2329; --ok:#4cc38a; --ok-soft:#173326; --red:#ef7a70; --red-soft:#3a1f1c;
+    --amber:#f0c060; --amber-soft:#3a2f17; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+:root{--reserva:0px}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px calc(96px + var(--reserva))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--line);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--amber-soft);color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.btn.red{color:var(--red);border-color:var(--red-soft);background:var(--red-soft)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.block{width:100%}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pri)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.list-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.list-item:last-child{border-bottom:0}
+.list-item:hover{background:var(--bg)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--pri-soft);color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.money{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.debt{color:var(--red)}
+.paid{color:var(--ok)}
+.total-box{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.big{font-size:28px;font-weight:700}
+.list{padding:0;overflow:hidden}
+.empty{text-align:center;padding:30px 14px;color:var(--muted)}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:6;padding-bottom:calc(env(safe-area-inset-bottom) + var(--reserva))}
+.tabs button{flex:1;max-width:200px;border:0;background:none;padding:10px 4px 12px;cursor:pointer;color:var(--muted);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button.on{color:var(--pri);font-weight:600}
+.tabs svg{width:22px;height:22px}
+.fab{position:fixed;right:max(16px,calc(50% - 364px));bottom:calc(84px + var(--reserva) + env(safe-area-inset-bottom));z-index:6;border-radius:99px;padding:14px 18px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.mov{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.mov:last-child{border-bottom:0}
+.tag{font-size:11px;padding:2px 7px;border-radius:6px;font-weight:600}
+.tag.c{background:var(--red-soft);color:var(--red)}
+.tag.p{background:var(--ok-soft);color:var(--ok)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.modal-bg{align-items:center;padding-bottom:var(--reserva)}.modal{max-height:calc(92vh - var(--reserva))!important}}
+.modal{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + var(--reserva) + env(safe-area-inset-bottom))}
+@media(min-width:640px){.modal{border-radius:18px;padding-bottom:18px}}
+.modal h2{margin:0 0 6px;font-size:18px}
+.modal .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.banner{background:var(--amber-soft);color:var(--amber);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+textarea.preview{min-height:220px;font-family:ui-monospace,Menlo,monospace;font-size:13px;resize:vertical}
+.back{cursor:pointer;border:0;background:none;padding:4px 6px 4px 0;color:var(--pri);font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.err{color:var(--red);font-size:13px;margin-top:6px;min-height:1em}
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--reserva));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+
+.list-item.sel{background:var(--pri-soft)}
+.ord{width:22px;color:var(--muted);font-size:13px;text-align:center;flex-shrink:0}
+.setas{display:flex;gap:4px;flex-shrink:0}
+.setas .btn{padding:6px 11px}
+.btn:disabled{opacity:.3;cursor:default}
+@media (max-width:899px){ input,select,textarea{font-size:16px} }
+@media (min-width:900px){
+  body{font-size:15px}
+  .wrap{max-width:none;margin:0 0 0 210px;padding:0 32px calc(40px + var(--reserva))}
+  header{padding:20px 0 14px}
+  header h1{font-size:24px}
+  .tabs{top:0;bottom:0;right:auto;width:210px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--line);padding:22px 12px;gap:4px}
+  .side-brand{display:flex!important;align-items:center;gap:10px;padding:0 8px 18px;font-weight:700;font-size:16px;color:var(--pri)}
+  header .logo{display:none}
+  .tabs button{flex:none;max-width:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 12px;font-size:15px;border-radius:10px}
+  .tabs button.on{background:var(--pri-soft)}
+  .tabs button:hover{background:var(--bg)}
+  .fab{position:static;width:100%;box-shadow:none;border-radius:10px;padding:11px 14px;margin-bottom:12px}
+  .split{display:grid;grid-template-columns:minmax(340px,420px) 1fr;gap:24px;align-items:start}
+  .det{position:sticky;top:76px}
+  .det .card.list{max-height:calc(100vh - 360px - var(--reserva));overflow:auto}
+  #colLista .card.list{max-height:calc(100vh - 330px - var(--reserva));overflow:auto}
+  .toast{bottom:calc(30px + var(--reserva))}
+  #main > .fab{width:auto}
+}
+@media (min-width:1500px){ .wrap{max-width:1500px} }
+.ro .so-edit{display:none!important}
+.quem:empty{display:none}
+.quem{background:var(--pri-soft);color:var(--pri)}
+@media (max-width:480px){ .quem{display:none} }
+fieldset[disabled] input{opacity:.75}
+.logo{width:38px;height:38px;border-radius:50%;object-fit:cover;visibility:hidden;flex-shrink:0;border:2px solid var(--pri-soft)}
+.side-brand{display:none}
+.side-brand .logo{width:46px;height:46px}
+html,body{-webkit-tap-highlight-color:transparent}
+header{padding-top:max(14px, env(safe-area-inset-top))}
+.login input{margin-bottom:2px}
+</style>
+</head>
+<body class="ro">
+<div class="wrap">
+  <header>
+    <img class="logo" alt="">
+    <h1 id="titulo">Sweet Unicorn</h1>
+    <span id="quem" class="pill quem"></span>
+    <span id="status" class="pill">Iniciando…</span>
+  </header>
+  <div id="banner"></div>
+  <main id="main"><div class="empty">Abrindo…</div></main>
+</div>
+
+<nav class="tabs" id="tabs" style="display:none">
+  <div class="side-brand"><img class="logo" alt=""><span>Sweet Unicorn</span></div>
+  <button data-tab="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/></svg>Clientes</button>
+  <button data-tab="produtos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>Produtos</button>
+  <button data-tab="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ajustes</button>
+</nav>
+<div id="toast" class="toast"></div>
+
+<script>
+window.onerror=function(msg,src,linha){var b=document.getElementById('banner');if(b)b.innerHTML='<div class="banner" style="background:#fbe9e7;color:#b3372f">Erro no app: '+String(msg).replace(/</g,'&lt;')+' (linha '+linha+')</div>';};
+</script>
+<script src="config.js"></script>
+<script src="pdf-lib.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
